@@ -43,7 +43,7 @@ function setup_brew_apps() {
   # Development apps
   brew install --cask webstorm visual-studio-code termius docker-desktop --no-ask
   # Trading
-  brew install --cask clash-verge-rev obsidian
+  brew install --cask obsidian
 
   # Security
   #brew install k6 nmap
