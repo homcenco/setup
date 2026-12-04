@@ -15,6 +15,7 @@ SETUP=(
   'setup_iterm_terminal'
   'setup_dock_apps'
   'setup_switcher'
+  'setup_ntp'
 )
 
 # Setup ssh
@@ -133,6 +134,12 @@ function setup_switcher() {
   [ ! -d "${FLOW_DIR}" ] && mkdir -p "${FLOW_DIR}"
   [ ! -d "${FLOW_DIR}/${FLOW_SWITCHER_FILE}" ] && curl -o "${FLOW_DIR}/${FLOW_SWITCHER_FILE}.zip" "${FLOW_SWITCHER_LINK}"
   [ -f "${FLOW_DIR}/${FLOW_SWITCHER_FILE}.zip" ] && unzip "${FLOW_DIR}/${FLOW_SWITCHER_FILE}.zip" -d "${FLOW_DIR}" && rm -f "${FLOW_DIR}/${FLOW_SWITCHER_FILE}.zip" && rm -fr "${FLOW_DIR}__MACOSX"
+}
+
+# Setup NTP Cloudflare sync LaunchDaemon
+function setup_ntp() {
+  step "Setting NTP Cloudflare sync!" "${1}" "${2}"
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/homcenco/setup/main/ntp/setup.sh)"
 }
 
 # Setup list all

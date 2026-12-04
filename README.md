@@ -23,6 +23,7 @@ Run this command in your terminal:
 - `setup_iterm_terminal`
 - `setup_dock_apps`
 - `setup_switcher`
+- `setup_ntp`
 
 ### Bash step option example:
 ```shell
@@ -31,6 +32,7 @@ Run this command in your terminal:
 
 ### Sources list:
 - [dock setup documentation](https://github.com/homcenco/setup/tree/main/dock)
+- [ntp setup documentation](https://github.com/homcenco/setup/tree/main/ntp)
 - [zprofile setup documentation](https://github.com/homcenco/setup/tree/main/zprofile)
 
 ### Commits specification:
@@ -40,7 +42,7 @@ Project uses `conventional commits` specification for adding human and machine r
   │       │             │
   │       │             └─⫸ Summary in present tense. Not capitalized. No period at the end.
   │       │
-  │       └─⫸ Commit Scope: dock|flows|setup|zfunctions|zmessages|zprofile
+  │       └─⫸ Commit Scope: dock|flows|ntp|setup|zfunctions|zmessages|zprofile
   │
   └─⫸ Commit Type: build|ci|docs|feat|fix|perf|refactor|test
 ```

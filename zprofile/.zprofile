@@ -119,6 +119,12 @@ alias uz='update_zprofile'
 alias ug='update_git'
 
 #   ----------------------------------
+#       TIME aliases configuration
+#   ----------------------------------
+
+alias t='sntp time.cloudflare.com && sntp time.nist.gov && tail /var/log/ntp-cloudflare.log'
+
+#   ----------------------------------
 #       SOURCES ENDING
 #   ----------------------------------
 #   Sources added in the end can access to
