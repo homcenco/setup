@@ -25,10 +25,80 @@ function setup_ssh() {
   ssh-keygen -f "${HOME}/.ssh/id_rsa" -t rsa -b 2048 -C "homcenco@gmail.com"
 }
 
+# Homebrew prefix for this Mac
+function brew_homebrew_prefix() {
+  if [[ "$(uname -m)" == "arm64" ]]; then
+    echo "/opt/homebrew"
+  else
+    echo "/usr/local"
+  fi
+}
+
+# Create every Homebrew prefix folder a formula install/link expects
+function setup_brew_folders() {
+  local PREFIX OWNER GROUP FOLDER
+  local FOLDERS=()
+  local PATHS=()
+
+  PREFIX="$(brew_homebrew_prefix)"
+  OWNER="$(id -un)"
+  GROUP="admin"
+  FOLDERS=(
+    Homebrew Cellar Caskroom Frameworks
+    bin etc include lib libexec opt sbin share var
+    etc/bash_completion.d
+    lib/cps lib/pkgconfig
+    share/aclocal share/cps share/doc share/info share/locale share/man
+    share/man/man1 share/man/man2 share/man/man3 share/man/man4
+    share/man/man5 share/man/man6 share/man/man7 share/man/man8
+    share/zsh share/zsh/site-functions
+    share/fish share/fish/vendor_completions.d share/fish/vendor_functions.d
+    share/pwsh share/pwsh/completions
+    var/homebrew var/homebrew/linked var/homebrew/locks var/log
+  )
+
+  alert "Creating Homebrew folders in ${PREFIX}"
+
+  if [[ ! -d "${PREFIX}" ]]; then
+    if [[ "${PREFIX}" == "/usr/local" ]]; then
+      sudo install -d -o root -g wheel -m 0755 "${PREFIX}"
+    else
+      sudo install -d -o "${OWNER}" -g "${GROUP}" -m 0755 "${PREFIX}"
+    fi
+  fi
+
+  for FOLDER in "${FOLDERS[@]}"; do
+    PATHS+=("${PREFIX}/${FOLDER}")
+  done
+
+  sudo install -d -o "${OWNER}" -g "${GROUP}" -m 0755 "${PATHS[@]}"
+  sudo chmod go-w "${PREFIX}/share/zsh" "${PREFIX}/share/zsh/site-functions"
+  mkdir -p "${HOME}/Library/Caches/Homebrew" "${HOME}/Library/Logs/Homebrew"
+  success_arrow "Homebrew folders ready in ${PREFIX}"
+}
+
 # Setup brew
 function setup_brew() {
-  step "Setting brew!"
-  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install.sh)"
+  step "Setting brew!" "${1}" "${2}"
+  local BREW_INSTALL_URL="https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh"
+  local BREW_BIN=""
+
+  # Intel macOS uses the last Homebrew installer that still installs to /usr/local
+  if [[ "$(uname -m)" != "arm64" ]]; then
+    BREW_INSTALL_URL="https://raw.githubusercontent.com/Homebrew/install/df3c2556141c012eaba0453ede7a1bd4f05b824c/install.sh"
+  fi
+
+  setup_brew_folders
+  /bin/bash -c "$(curl -fsSL "${BREW_INSTALL_URL}")"
+  setup_brew_folders
+
+  if [[ -x /opt/homebrew/bin/brew ]]; then
+    BREW_BIN="/opt/homebrew/bin/brew"
+  elif [[ -x /usr/local/bin/brew ]]; then
+    BREW_BIN="/usr/local/bin/brew"
+  fi
+  [ -n "${BREW_BIN}" ] && eval "$("${BREW_BIN}" shellenv)"
+
   brew analytics off
 }
 
@@ -107,8 +177,10 @@ function setup_iterm_terminal() {
   step "Setting iterm terminal!" "${1}" "${2}"
   brew install iterm2 zsh --no-ask
   brew install zsh-completions zsh-autosuggestions powerlevel10k --no-ask
-  chmod go-w '/usr/local/share'
-  chmod -R go-w '/usr/local/share/zsh'
+  local BREW_PREFIX
+  BREW_PREFIX="$(brew --prefix)"
+  chmod go-w "${BREW_PREFIX}/share"
+  chmod -R go-w "${BREW_PREFIX}/share/zsh"
   # shellcheck disable=SC2129
   echo "if type brew &>/dev/null; then
             FPATH=\$(brew --prefix)/share/zsh-completions:\$FPATH
@@ -116,8 +188,8 @@ function setup_iterm_terminal() {
             autoload -Uz compinit
             compinit
         fi" >>~/.zshrc
-  echo "source /usr/local/share/zsh-autosuggestions/zsh-autosuggestions.zsh" >>~/.zshrc
-  echo "source /usr/local/share/powerlevel10k/powerlevel10k.zsh-theme" >>~/.zshrc
+  echo "source ${BREW_PREFIX}/share/zsh-autosuggestions/zsh-autosuggestions.zsh" >>~/.zshrc
+  echo "source ${BREW_PREFIX}/share/powerlevel10k/powerlevel10k.zsh-theme" >>~/.zshrc
   # Disable .zsh_history by setting its symlink to null
   [ -f "$HOME/.zsh_history" ] && rm -f "$HOME/.zsh_history"
   ln -s "/dev/null" "$HOME/.zsh_history"

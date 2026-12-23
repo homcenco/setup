@@ -26,17 +26,25 @@ _ALIASES_DIR="$HOME/.config/aliases"
 # If $HOME/.mempalace directory exists - add it to export
 [ -d "$HOME/.mempalace" ] && export MEMPALACE_DIR="~/.mempalace/palace"
 
+# Load Homebrew into PATH for this architecture prefix
+if [ -x /opt/homebrew/bin/brew ]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+elif [ -x /usr/local/bin/brew ]; then
+  eval "$(/usr/local/bin/brew shellenv)"
+fi
+
 # Add NVM_DIR variable and nvm command to export
-export NVM_DIR="$HOME/.nvm" && [ -s "/usr/local/opt/nvm/nvm.sh" ] && \. "/usr/local/opt/nvm/nvm.sh"
+export NVM_DIR="$HOME/.nvm"
+if type brew &>/dev/null && [ -s "$(brew --prefix)/opt/nvm/nvm.sh" ]; then
+  # shellcheck disable=SC1091
+  . "$(brew --prefix)/opt/nvm/nvm.sh"
+fi
 
 # If $HOME/.zmessages file exists - add it to source
 [ -f "$HOME/.zmessages" ] && source "$HOME"/.zmessages
 
 # If $HOME/.zfunctions file exists - add it to source
 [ -f "$HOME/.zfunctions" ] && source "$HOME"/.zfunctions
-
-# Auto suggestions
-eval $(/usr/local/bin/brew shellenv)
 
 #   ----------------------------------
 #       REWRITES
