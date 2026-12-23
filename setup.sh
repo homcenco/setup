@@ -142,10 +142,10 @@ function setup_nodejs_env() {
   alert "Installing nvm:"
   brew install nvm --no-ask
 
-  alert "Install node & npm 24"
+  alert "Install node & npm 26.13"
   source "$HOME/.zprofile"
-  nvm install 24
-  nvm alias default 24
+  nvm install 26.13
+  nvm alias default 26.13
   nvm use default
 
   alert "Installing npm tools global packages:"
